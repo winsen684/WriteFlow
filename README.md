@@ -63,6 +63,14 @@ Typora 开始收费了，市面上的免费 Markdown 编辑器要么功能简陋
 
 国内用户如无法访问 GitHub，可从百度网盘下载：[WriteFlow](https://pan.baidu.com/s/1m8Tad11Itl0Yw9D5kqBTpA?pwd=rlb2)（提取码：rlb2）
 
+> **macOS 用户提示**：本应用未做 Apple 代码签名，从 GitHub 下载安装后首次打开若提示「已损坏，无法打开」或「无法验证开发者」，请在终端执行以下命令移除隔离属性，然后即可正常打开：
+>
+> ```bash
+> xattr -dr com.apple.quarantine /Applications/WriteFlow.app
+> ```
+>
+> 也可以到「系统设置 → 隐私与安全性」点击「仍要打开」。本地自行从源码构建的包不会触发此问题。
+
 ## 从源码构建
 
 ```bash
@@ -204,6 +212,14 @@ Go to [Releases](https://github.com/jaqen6688/WriteFlow/releases) for the latest
 | macOS (Apple Silicon) | `WriteFlow-x.x.x-mac-arm64.dmg` | M1/M2/M3/M4 Macs |
 | macOS (Intel) | `WriteFlow-x.x.x-mac-x64.dmg` | Intel-based Macs |
 | Linux | `WriteFlow-x.x.x-linux.AppImage` | `chmod +x` then double-click |Users in China can download from Baidu Netdisk: [WriteFlow](https://pan.baidu.com/s/1m8Tad11Itl0Yw9D5kqBTpA?pwd=rlb2) (code: rlb2)
+
+> **macOS note**: This app is not Apple code-signed. If you see "damaged and can't be opened" or "cannot be verified" after installing from GitHub, run the following command in Terminal to strip the quarantine attribute, then it will open normally:
+>
+> ```bash
+> xattr -dr com.apple.quarantine /Applications/WriteFlow.app
+> ```
+>
+> Alternatively, go to **System Settings → Privacy & Security** and click **Open Anyway**. Locally-built packages from source are unaffected.
 
 ## Build from Source
 
