@@ -1,5 +1,6 @@
 import { useState, useCallback, useRef, useEffect, type ReactNode } from 'react'
 import type { Tab } from '../hooks/useTabManager'
+import MenuBar from './MenuBar'
 import Toolbar from './Toolbar'
 import Sidebar from './Sidebar'
 import StatusBar from './StatusBar'
@@ -18,13 +19,20 @@ interface LayoutProps {
   onSwitchTab: (id: string) => void
   onCloseTab: (id: string) => void
   onNewTab: () => void
+  onOpenFile: () => void
+  onSave: () => void
+  onSaveAs: () => void
+  onAbout: () => void
 }
 
-export default function Layout({ children, currentFilePath, tabs, activeTabId, onSwitchTab, onCloseTab, onNewTab }: LayoutProps) {
+export default function Layout({ children, currentFilePath, tabs, activeTabId, onSwitchTab, onCloseTab, onNewTab, onOpenFile, onSave, onSaveAs, onAbout }: LayoutProps) {
   const [sidebarWidth, setSidebarWidth] = useState(200)
+  const [sidebarVisible, setSidebarVisible] = useState(true)
   const dragging = useRef(false)
   const startX = useRef(0)
   const startWidth = useRef(0)
+
+  const toggleSidebar = useCallback(() => setSidebarVisible((v) => !v), [])
 
   const onMouseDown = useCallback((e: React.MouseEvent) => {
     e.preventDefault()
@@ -57,6 +65,16 @@ export default function Layout({ children, currentFilePath, tabs, activeTabId, o
 
   return (
     <div className="layout">
+      {window.api.platform !== 'darwin' && (
+        <MenuBar
+          onNewFile={onNewTab}
+          onOpenFile={onOpenFile}
+          onSave={onSave}
+          onSaveAs={onSaveAs}
+          onToggleSidebar={toggleSidebar}
+          onAbout={onAbout}
+        />
+      )}
       <div className="layout-toolbar">
         <Toolbar />
         <div className="toolbar-actions">
@@ -66,7 +84,7 @@ export default function Layout({ children, currentFilePath, tabs, activeTabId, o
       </div>
       <TabBar tabs={tabs} activeTabId={activeTabId} onSwitch={onSwitchTab} onClose={onCloseTab} onNewTab={onNewTab} />
       <div className="layout-body">
-        {tabs.length > 0 && (
+        {tabs.length > 0 && sidebarVisible && (
           <div className="sidebar-wrapper" style={{ width: sidebarWidth, minWidth: sidebarWidth }}>
             <Sidebar />
             <div className="sidebar-resizer" onMouseDown={onMouseDown} />

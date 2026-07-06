@@ -45,6 +45,10 @@
 ### 编辑器布局自适应
 - **不要硬编码编辑区域 `max-width`**：桌面编辑器应去掉 `max-width` 限制，让内容自适应填满可用空间
 
+### 菜单栏按平台区分
+- **macOS 用系统顶部原生菜单栏，不在窗口内再画一条**：`MenuBar` 组件仅在 `window.api.platform !== 'darwin'` 时渲染（`Layout.tsx`）。mac 上 Electron 默认顶部原生菜单已提供文件/编辑/视图/帮助，窗口内重复一条不符合平台惯例且功能重叠
+- 原生菜单在 `src/main/menu.ts` 由 `rebuildMenu()` 构建，i18n 跟随 `setMenuLocale`；应用内 `MenuBar.tsx` 走 `useI18n` 的 `t()` `menu.*` 键。两套文案不同步没关系，因为同一平台只会显示一套
+
 ### 渲染进程禁止 require()
 - **`src/renderer/` 下禁止使用 `require()` 加载 npm 模块**：Electron 配置了 `contextIsolation: true` + `nodeIntegration: false`，渲染进程没有 Node.js 环境
 - `require()` 在 dev 模式下被 Vite 转译所以能跑，但打包后报 `ReferenceError: require is not defined`，导致整个 JS 中断、页面空白

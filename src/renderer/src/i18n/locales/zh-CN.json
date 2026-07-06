@@ -61,5 +61,18 @@
   "fileChanged.message": "'{{name}}' 已被外部程序修改，是否重新加载？",
   "fileChanged.dirtyMessage": "'{{name}}' 已被外部程序修改。重新加载将丢失未保存的更改。",
   "fileChanged.reload": "重新加载",
-  "fileChanged.keep": "保留当前"
+  "fileChanged.keep": "保留当前",
+  "menu.file": "文件",
+  "menu.edit": "编辑",
+  "menu.view": "视图",
+  "menu.help": "帮助",
+  "menu.newFile": "新建",
+  "menu.openFile": "打开...",
+  "menu.saveFile": "保存",
+  "menu.saveFileAs": "另存为...",
+  "menu.undo": "撤销",
+  "menu.redo": "重做",
+  "menu.selectAll": "全选",
+  "menu.toggleSidebar": "切换侧边栏",
+  "menu.about": "关于 WriteFlow"
 }

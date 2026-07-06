@@ -61,5 +61,18 @@
   "fileChanged.message": "'{{name}}' 已被外部程式修改，是否重新載入？",
   "fileChanged.dirtyMessage": "'{{name}}' 已被外部程式修改。重新載入將遺失未儲存的變更。",
   "fileChanged.reload": "重新載入",
-  "fileChanged.keep": "保留目前"
+  "fileChanged.keep": "保留目前",
+  "menu.file": "檔案",
+  "menu.edit": "編輯",
+  "menu.view": "檢視",
+  "menu.help": "說明",
+  "menu.newFile": "新建",
+  "menu.openFile": "開啟...",
+  "menu.saveFile": "儲存",
+  "menu.saveFileAs": "另存為...",
+  "menu.undo": "復原",
+  "menu.redo": "重做",
+  "menu.selectAll": "全選",
+  "menu.toggleSidebar": "切換側邊欄",
+  "menu.about": "關於 WriteFlow"
 }

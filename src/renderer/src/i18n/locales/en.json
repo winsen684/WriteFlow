@@ -61,5 +61,18 @@
   "fileChanged.message": "'{{name}}' has been modified externally. Reload it?",
   "fileChanged.dirtyMessage": "'{{name}}' has been modified externally. Reloading will discard your unsaved changes.",
   "fileChanged.reload": "Reload",
-  "fileChanged.keep": "Keep Current"
+  "fileChanged.keep": "Keep Current",
+  "menu.file": "File",
+  "menu.edit": "Edit",
+  "menu.view": "View",
+  "menu.help": "Help",
+  "menu.newFile": "New File",
+  "menu.openFile": "Open...",
+  "menu.saveFile": "Save",
+  "menu.saveFileAs": "Save As...",
+  "menu.undo": "Undo",
+  "menu.redo": "Redo",
+  "menu.selectAll": "Select All",
+  "menu.toggleSidebar": "Toggle Sidebar",
+  "menu.about": "About WriteFlow"
 }

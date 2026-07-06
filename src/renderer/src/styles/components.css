@@ -669,3 +669,71 @@ kbd {
   font-size: 11px;
   color: var(--text-tertiary);
 }
+
+/* ===== MenuBar ===== */
+
+.menubar {
+  display: flex;
+  align-items: center;
+  background: var(--toolbar-bg);
+  border-bottom: 1px solid var(--border-color);
+  height: 28px;
+  flex-shrink: 0;
+  padding: 0 4px;
+  user-select: none;
+}
+
+.menubar-item {
+  position: relative;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  padding: 0 10px;
+  font-size: 13px;
+  color: var(--text-primary);
+  cursor: default;
+  border-radius: 4px;
+}
+
+.menubar-item:hover {
+  background: var(--toolbar-hover, rgba(0, 0, 0, 0.06));
+}
+
+.menubar-item.active {
+  background: var(--toolbar-hover, rgba(0, 0, 0, 0.1));
+}
+
+.menubar-dropdown {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  min-width: 180px;
+  background: var(--toolbar-bg);
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  padding: 4px 0;
+  z-index: 1000;
+}
+
+.menubar-dropdown-item {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 5px 14px;
+  font-size: 13px;
+  color: var(--text-primary);
+  background: none;
+  border: none;
+  cursor: default;
+}
+
+.menubar-dropdown-item:hover {
+  background: var(--toolbar-hover, rgba(0, 0, 0, 0.08));
+}
+
+.menubar-separator {
+  height: 1px;
+  background: var(--border-color);
+  margin: 4px 8px;
+}

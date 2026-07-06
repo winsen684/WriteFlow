@@ -229,6 +229,10 @@ function AppInner(): JSX.Element {
           onSwitchTab={switchTab}
           onCloseTab={closeTab}
           onNewTab={openNewTab}
+          onOpenFile={openFile}
+          onSave={handleSave}
+          onSaveAs={saveActiveTabAs}
+          onAbout={() => setAboutOpen(true)}
         >
           <div
             ref={containerRef}

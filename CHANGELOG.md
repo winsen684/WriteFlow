@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.5.5 (2026-07-06)
+
+### New Features
+
+- **应用内菜单栏（Windows/Linux）**：在没有全局菜单栏的平台，窗口顶部新增应用内菜单栏（文件/编辑/视图/帮助），含新建、打开、保存、另存为、撤销/重做、全选、切换侧边栏、关于等项 (`MenuBar.tsx`, `Layout.tsx`)
+
+### Improvements
+
+- **macOS 维持原生菜单栏**：应用内菜单栏仅在非 macOS 平台渲染，mac 上仍使用系统顶部原生菜单栏，避免重复 (`Layout.tsx`)
+
+## 0.5.4 (2026-07-05)
+
+### Docs
+
+- **macOS 未签名应用 quarantine 处理说明**：补充从 GitHub 下载的未签名包提示"已损坏/无法验证"时的 `xattr -dr com.apple.quarantine` 解决方案 (`README.md`)
+
 ## 0.5.3 (2026-06-13)
 
 ### Bug Fixes
