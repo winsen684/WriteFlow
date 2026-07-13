@@ -1,6 +1,6 @@
 {
   "name": "writeflow",
-  "version": "0.5.5",
+  "version": "0.5.6",
   "description": "WriteFlow - A Typora-style WYSIWYG Markdown Editor",
   "main": "./out/main/index.js",
   "author": "Jaqen",

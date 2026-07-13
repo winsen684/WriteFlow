@@ -23,6 +23,8 @@ function registerProtocols(): void {
 registerProtocols()
 
 let mainWindow: BrowserWindow | null = null
+// macOS 通过 open-file 事件传入的待打开文件（窗口尚未就绪时缓存）
+let pendingOpenFile: string | null = null
 
 function findMdFileFromArgs(argv: string[]): string | null {
   for (const arg of argv) {
@@ -38,6 +40,18 @@ async function openFileInRenderer(filePath: string) {
     mainWindow.webContents.send('open-file-path', filePath, content)
   } catch { /* ignore */ }
 }
+
+// macOS：打开文档时系统通过 open-file 事件传递路径，而非 argv
+app.on('open-file', (_event, filePath) => {
+  if (mainWindow && !mainWindow.isDestroyed() && mainWindow.webContents.isLoading()) {
+    mainWindow.webContents.once('did-finish-load', () => openFileInRenderer(filePath))
+  } else if (mainWindow && !mainWindow.isDestroyed()) {
+    mainWindow.focus()
+    openFileInRenderer(filePath)
+  } else {
+    pendingOpenFile = filePath
+  }
+})
 
 const gotTheLock = app.requestSingleInstanceLock()
 
@@ -145,9 +159,10 @@ app.whenReady().then(() => {
   createWindow()
   sendAnalyticsPing()
 
-  // 首次启动时，检查命令行是否有文件参数
-  const filePath = findMdFileFromArgs(process.argv)
+  // 首次启动时，检查命令行是否有文件参数（Windows/Linux）
+  const filePath = pendingOpenFile ?? findMdFileFromArgs(process.argv)
   if (filePath && mainWindow) {
+    pendingOpenFile = null
     mainWindow.webContents.once('did-finish-load', () => {
       openFileInRenderer(filePath)
     })

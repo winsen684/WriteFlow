@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.6 (2026-07-13)
+
+### Bug Fixes
+
+- **macOS 右键"用 WriteFlow 打开"无效**：macOS 通过 `open-file` 事件传递文件路径，而非 argv。新增 `app.on('open-file')` 处理器并缓存待打开路径，同时补充 `electron-builder.yml` 的 mac `fileAssociations`，使双击/打开方式 .md 能正常进入编辑器 (`index.ts`, `electron-builder.yml`)
+- **打开文件后误报"已被外部程序修改"**：watcher 注册时 macOS FSEvents 易在初始回调一次 `change` 事件，无快照对比导致首事件直接弹"外部修改"提示。`startWatching` 记录 baseline `mtime+size`，收到 `change` 后 stat 对比，未变化则忽略；保存后亦刷新 baseline (`fileWatcher.ts`)
+
 ## 0.5.5 (2026-07-06)
 
 ### New Features

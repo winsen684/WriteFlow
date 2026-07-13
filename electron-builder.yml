@@ -32,6 +32,13 @@ mac:
   target:
     - dmg
   icon: resources/icon.png
+  fileAssociations:
+    - ext: md
+      name: Markdown File
+      role: Editor
+    - ext: markdown
+      name: Markdown File
+      role: Editor
 linux:
   artifactName: WriteFlow-${version}-linux.${ext}
   target:

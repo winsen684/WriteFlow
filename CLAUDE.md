@@ -49,6 +49,14 @@
 - **macOS 用系统顶部原生菜单栏，不在窗口内再画一条**：`MenuBar` 组件仅在 `window.api.platform !== 'darwin'` 时渲染（`Layout.tsx`）。mac 上 Electron 默认顶部原生菜单已提供文件/编辑/视图/帮助，窗口内重复一条不符合平台惯例且功能重叠
 - 原生菜单在 `src/main/menu.ts` 由 `rebuildMenu()` 构建，i18n 跟随 `setMenuLocale`；应用内 `MenuBar.tsx` 走 `useI18n` 的 `t()` `menu.*` 键。两套文案不同步没关系，因为同一平台只会显示一套
 
+### macOS 文件打开走 open-file 事件
+- **macOS 上"打开方式/双击 .md"通过 `app.on('open-file')` 事件传路径，不在 `process.argv` 里**：argv 只对 Windows/Linux 可靠。app 未就绪时把路径缓存到 `pendingOpenFile`，`did-finish-load` 后再 `openFileInRenderer`；已就绪则直接打开。`second-instance` 在 mac 不触发，别指望它
+- **`electron-builder.yml` 的 `mac.fileAssociations` 必须显式声明**：否则 .md 不注册到 WriteFlow，双击不会触发。`win.fileAssociations` 与 mac 互不继承
+
+### 文件监听必须用 stat 快照过滤虚假事件
+- **macOS `fs.watch`（FSEvents）注册时经常立即回调一次 `change`**：若无 baseline 对比，首事件会被当成"已被外部修改"误弹提示。`startWatching` 时记录 `mtimeMs+size` 作 baseline，收到 `change` 后 stat 对比，未变化则忽略
+- **保存自己写入会改文件 stat，`notifySave` 后必须刷新 baseline**：否则自己 save 之后的下一个事件 mtime ≠ 旧 baseline，会被误判外部修改。`pauseWatching` 只是临时拦事件窗口，不是长期保护
+
 ### 渲染进程禁止 require()
 - **`src/renderer/` 下禁止使用 `require()` 加载 npm 模块**：Electron 配置了 `contextIsolation: true` + `nodeIntegration: false`，渲染进程没有 Node.js 环境
 - `require()` 在 dev 模式下被 Vite 转译所以能跑，但打包后报 `ReferenceError: require is not defined`，导致整个 JS 中断、页面空白
