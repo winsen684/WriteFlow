@@ -23,8 +23,9 @@ function registerProtocols(): void {
 registerProtocols()
 
 let mainWindow: BrowserWindow | null = null
-// macOS 通过 open-file 事件传入的待打开文件（窗口尚未就绪时缓存）
-let pendingOpenFile: string | null = null
+// 渲染进程未就绪时收到的待打开文件（队列）；收到 renderer:ready 后统一回放
+let pendingOpenFiles: string[] = []
+let rendererReady = false
 
 function findMdFileFromArgs(argv: string[]): string | null {
   for (const arg of argv) {
@@ -33,7 +34,8 @@ function findMdFileFromArgs(argv: string[]): string | null {
   return null
 }
 
-async function openFileInRenderer(filePath: string) {
+// 读取文件并推送给渲染进程
+async function sendFileToRenderer(filePath: string) {
   if (!mainWindow || mainWindow.isDestroyed()) return
   try {
     const content = await readFile(filePath, 'utf-8')
@@ -41,16 +43,20 @@ async function openFileInRenderer(filePath: string) {
   } catch { /* ignore */ }
 }
 
+// 统一入口：渲染已就绪则直接打开（并 restore+focus），否则入队等 ready
+function openFileInRenderer(filePath: string) {
+  if (rendererReady && mainWindow && !mainWindow.isDestroyed()) {
+    if (mainWindow.isMinimized()) mainWindow.restore()
+    mainWindow.focus()
+    void sendFileToRenderer(filePath)
+  } else {
+    pendingOpenFiles.push(filePath)
+  }
+}
+
 // macOS：打开文档时系统通过 open-file 事件传递路径，而非 argv
 app.on('open-file', (_event, filePath) => {
-  if (mainWindow && !mainWindow.isDestroyed() && mainWindow.webContents.isLoading()) {
-    mainWindow.webContents.once('did-finish-load', () => openFileInRenderer(filePath))
-  } else if (mainWindow && !mainWindow.isDestroyed()) {
-    mainWindow.focus()
-    openFileInRenderer(filePath)
-  } else {
-    pendingOpenFile = filePath
-  }
+  openFileInRenderer(filePath)
 })
 
 const gotTheLock = app.requestSingleInstanceLock()
@@ -60,11 +66,7 @@ if (!gotTheLock) {
 } else {
   app.on('second-instance', (_event, argv) => {
     const filePath = findMdFileFromArgs(argv)
-    if (filePath && mainWindow && !mainWindow.isDestroyed()) {
-      if (mainWindow.isMinimized()) mainWindow.restore()
-      mainWindow.focus()
-      openFileInRenderer(filePath)
-    }
+    if (filePath) openFileInRenderer(filePath)
   })
 }
 
@@ -152,6 +154,17 @@ app.whenReady().then(() => {
   registerBackupHandlers()
   rebuildMenu()
 
+  // 渲染进程 mount 完成、监听器挂好后通知主进程；回放排队文件
+  ipcMain.on('renderer:ready', () => {
+    rendererReady = true
+    const queued = pendingOpenFiles.splice(0)
+    if (mainWindow && !mainWindow.isDestroyed() && queued.length > 0) {
+      if (mainWindow.isMinimized()) mainWindow.restore()
+      mainWindow.focus()
+      for (const p of queued) void sendFileToRenderer(p)
+    }
+  })
+
   ipcMain.on('locale:change', (_event, locale: string) => {
     setMenuLocale(locale as 'zh-CN' | 'en' | 'zh-TW')
   })
@@ -160,13 +173,8 @@ app.whenReady().then(() => {
   sendAnalyticsPing()
 
   // 首次启动时，检查命令行是否有文件参数（Windows/Linux）
-  const filePath = pendingOpenFile ?? findMdFileFromArgs(process.argv)
-  if (filePath && mainWindow) {
-    pendingOpenFile = null
-    mainWindow.webContents.once('did-finish-load', () => {
-      openFileInRenderer(filePath)
-    })
-  }
+  const filePath = findMdFileFromArgs(process.argv)
+  if (filePath) openFileInRenderer(filePath)
 
   app.on('activate', function () {
     if (BrowserWindow.getAllWindows().length === 0) createWindow()

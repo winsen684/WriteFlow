@@ -18,8 +18,11 @@ const api = {
   closeApp: () => ipcRenderer.send('app:close'),
   openImage: () => ipcRenderer.invoke('image:open'),
   onOpenFilePath: (callback: (filePath: string, content: string) => void) => {
-    ipcRenderer.on('open-file-path', (_event, filePath, content) => callback(filePath, content))
+    const handler = (_event: unknown, filePath: string, content: string) => callback(filePath, content)
+    ipcRenderer.on('open-file-path', handler)
+    return () => ipcRenderer.removeListener('open-file-path', handler)
   },
+  rendererReady: () => ipcRenderer.send('renderer:ready'),
   watchFile: (filePath: string) => ipcRenderer.invoke('file:watch', { filePath }),
   unwatchFile: (filePath: string) => ipcRenderer.invoke('file:unwatch', { filePath }),
   readFileContent: (filePath: string) => ipcRenderer.invoke('file:read', { filePath }),

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.7 (2026-07-14)
+
+### Bug Fixes
+
+- **macOS 双击/右键"用 WriteFlow 打开"无效**：主进程原用 `did-finish-load` 当"渲染就绪"信号，但该事件触发时 React 尚未 mount、`open-file-path` 监听器还没挂上，主进程 `send` 出去的文件 IPC 被丢弃（dev 模式时序不同故不复现，打包后才暴露）。改由渲染进程 mount 后主动发 `renderer:ready`，主进程收到前排队的文件路径、收到后回放。同时 `open-file`/`second-instance`/启动 argv 三条入口统一走 `openFileInRenderer`；app 最小化时补 `restore()` 再 `focus()`，窗口能正常弹起 (`index.ts`, `preload/index.ts`, `App.tsx`)
+- **OS 打开文件 IPC 监听器泄漏**：`onOpenFilePath` 未返回 disposer，随 `openFileTab` identity 变化（语言切换、tab 切换）会累积重复监听器，一次打开触发多次 `openFileTab`。补返回 disposer 并在 `useEffect` 中 cleanup，与 `onMenuAction`/`onFileChanged` 对齐 (`preload/index.ts`, `App.tsx`)
+
 ## 0.5.6 (2026-07-13)
 
 ### Bug Fixes

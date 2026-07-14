@@ -125,10 +125,16 @@ function AppInner(): JSX.Element {
 
   // 监听右键"打开方式"传入的文件路径
   useEffect(() => {
-    window.api.onOpenFilePath((filePath, content) => {
+    const cleanup = window.api.onOpenFilePath((filePath, content) => {
       openFileTab(filePath, content)
     })
+    return cleanup
   }, [openFileTab])
+
+  // 监听器挂好后通知主进程"已就绪"，让主进程回放排队文件
+  useEffect(() => {
+    window.api.rendererReady()
+  }, [])
 
   // 同步文件监听器与打开的标签页
   useEffect(() => {

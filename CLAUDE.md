@@ -50,7 +50,9 @@
 - 原生菜单在 `src/main/menu.ts` 由 `rebuildMenu()` 构建，i18n 跟随 `setMenuLocale`；应用内 `MenuBar.tsx` 走 `useI18n` 的 `t()` `menu.*` 键。两套文案不同步没关系，因为同一平台只会显示一套
 
 ### macOS 文件打开走 open-file 事件
-- **macOS 上"打开方式/双击 .md"通过 `app.on('open-file')` 事件传路径，不在 `process.argv` 里**：argv 只对 Windows/Linux 可靠。app 未就绪时把路径缓存到 `pendingOpenFile`，`did-finish-load` 后再 `openFileInRenderer`；已就绪则直接打开。`second-instance` 在 mac 不触发，别指望它
+- **macOS 上"打开方式/双击 .md"通过 `app.on('open-file')` 事件传路径，不在 `process.argv` 里**：argv 只对 Windows/Linux 可靠。`second-instance` 在 mac 不触发，别指望它
+- **不要用 `did-finish-load` 当"渲染就绪"信号**：它只表示主框架加载完成，此时 React 尚未 mount，`ipcRenderer.on('open-file-path')` 监听器还没挂上，主进程 `send` 出去的文件 IPC 会丢失（dev 模式 Vite 时序不同所以不复现，打包后才暴露）。改用渲染进程 mount 后主动发 `renderer:ready`，收到前主进程把文件路径排队、收到后回放；见 `openFileInRenderer` + `ipcMain.on('renderer:ready')` + `App.tsx` 的 `rendererReady()` effect
+- **app 已最小化/在后台时双击，必须 `restore()` 再 `focus()`**：只 `focus()` 不会把最小化窗口弹起，用户看着像"没反应"
 - **`electron-builder.yml` 的 `mac.fileAssociations` 必须显式声明**：否则 .md 不注册到 WriteFlow，双击不会触发。`win.fileAssociations` 与 mac 互不继承
 
 ### 文件监听必须用 stat 快照过滤虚假事件

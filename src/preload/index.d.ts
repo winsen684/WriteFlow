@@ -29,7 +29,8 @@ export interface EditorAPI {
   backupUpdatePath: (key: string, originalPath: string) => Promise<{ success: boolean }>
   closeApp: () => void
   openImage: () => Promise<{ filePath: string } | null>
-  onOpenFilePath: (callback: (filePath: string, content: string) => void) => void
+  onOpenFilePath: (callback: (filePath: string, content: string) => void) => () => void
+  rendererReady: () => void
   watchFile: (filePath: string) => Promise<void>
   unwatchFile: (filePath: string) => Promise<void>
   readFileContent: (filePath: string) => Promise<{ success: boolean; content?: string; error?: string }>
